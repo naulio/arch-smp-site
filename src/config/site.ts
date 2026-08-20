@@ -143,7 +143,13 @@ export const nav = [
 export const twitch = {
   channel: links.twitchChannel,
   /** Domaines autorises a embarquer le lecteur. */
-  parents: ['localhost', '127.0.0.1', 'arch-smp.fr', 'www.arch-smp.fr'],
+  parents: [
+  'localhost',              // développement, à garder
+  '127.0.0.1',              // développement, à garder
+  'arch-smp-site.vercel.app', // l'adresse que Vercel te donne
+  'ton-domaine.fr',         // ton domaine OVH
+  'www.ton-domaine.fr',     // la version www, souvent oubliée
+],
   /**
    * Le statut live en temps reel demande l'API Helix, donc un
    * client secret cote serveur. Voir src/pages/api/twitch-status.ts

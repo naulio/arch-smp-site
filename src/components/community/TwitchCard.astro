@@ -27,6 +27,7 @@ const urlLecteur = `https://player.twitch.tv/?channel=${twitch.channel}&${parent
   class="card group relative overflow-hidden"
   data-twitch
   data-src={urlLecteur}
+  data-lien={links.twitch}
 >
   <!-- Facade -->
   <div class="relative aspect-video w-full overflow-hidden bg-surface-2" data-facade>
@@ -103,6 +104,7 @@ const urlLecteur = `https://player.twitch.tv/?channel=${twitch.channel}&${parent
       const bouton = carte.querySelector<HTMLButtonElement>('[data-play]');
       const facade = carte.querySelector<HTMLElement>('[data-facade]');
       const src = carte.dataset.src;
+      const lien = carte.dataset.lien;
       if (!bouton || !facade || !src) return;
 
       bouton.addEventListener(
@@ -114,8 +116,31 @@ const urlLecteur = `https://player.twitch.tv/?channel=${twitch.channel}&${parent
           cadre.allowFullscreen = true;
           cadre.setAttribute('allow', 'autoplay; fullscreen');
           cadre.className = 'absolute inset-0 h-full w-full border-0';
+
+          let charge = false;
+          cadre.addEventListener('load', () => { charge = true; });
+
           facade.innerHTML = '';
           facade.appendChild(cadre);
+
+          // Le lecteur Twitch est frequemment bloque : bloqueurs de pub,
+          // extensions de confidentialite, reseaux d'entreprise, ou un
+          // navigateur qui refuse les iframes tierces. Sans ce repli, le
+          // visiteur restait devant un cadre noir sans aucune issue.
+          setTimeout(() => {
+            if (charge) return;
+            facade.innerHTML = '';
+            const repli = document.createElement('div');
+            repli.className =
+              'absolute inset-0 flex flex-col items-center justify-center gap-4 p-6 text-center';
+            repli.innerHTML =
+              '<p class="text-sm text-bone-dim">Le lecteur Twitch a ete bloque par ton navigateur.</p>' +
+              '<a href="' + lien + '" target="_blank" rel="noopener noreferrer" ' +
+              'class="inline-flex items-center gap-2 rounded-full bg-[#9146FF] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#a970ff]">' +
+              'Regarder sur Twitch</a>' +
+              '<p class="text-xs text-faint">Un bloqueur de publicites ou une extension en est souvent la cause.</p>';
+            facade.appendChild(repli);
+          }, 3500);
         },
         { once: true }
       );

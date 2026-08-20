@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PorteArche from '../components/intro/PorteArche.astro';
+import Hero from '../components/home/Hero.astro';
+import Piliers from '../components/home/Piliers.astro';
+import LivreLore from '../components/home/LivreLore.astro';
+import Questbook from '../components/home/Questbook.astro';
+import Experience from '../components/home/Experience.astro';
+import Communaute from '../components/home/Communaute.astro';
+import LauncherSection from '../components/home/LauncherSection.astro';
+import CtaFinal from '../components/home/CtaFinal.astro';
+import { site } from '../config/site';
+---
+
+<BaseLayout title="Accueil" description={site.description}>
+  <PorteArche />
+  <Hero />
+  <Piliers />
+  <LivreLore />
+  <Questbook />
+  <Experience />
+  <Communaute />
+  <LauncherSection />
+  <CtaFinal />
+</BaseLayout>

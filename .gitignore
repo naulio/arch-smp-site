@@ -1,0 +1,23 @@
+# dependances
+node_modules/
+
+# sorties de build
+dist/
+.astro/
+.vercel/
+
+# environnement
+.env
+.env.*
+!.env.example
+
+# systeme
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
+
+# editeurs
+.vscode/
+.idea/
+.claude/

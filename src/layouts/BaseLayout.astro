@@ -1,0 +1,169 @@
+---
+import '../styles/global.css';
+import { site } from '../config/site';
+import Header from '../components/nav/Header.astro';
+import Footer from '../components/Footer.astro';
+
+interface Props {
+  /** Titre de l'onglet. Le nom du site est ajoute automatiquement. */
+  title: string;
+  description?: string;
+  /** Image de partage, relative a /public. */
+  ogImage?: string;
+  /** Le header devient opaque des le depart sur les pages sans hero. */
+  solidHeader?: boolean;
+}
+
+const {
+  title,
+  description = site.description,
+  ogImage = '/og/arch-og.jpg',
+  solidHeader = false,
+} = Astro.props;
+
+const titreComplet = `${title} — ${site.fullName}`;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogAbsolue = new URL(ogImage, Astro.site).href;
+---
+
+<!doctype html>
+<html lang={site.lang} class="scroll-pt-24">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titreComplet}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/favicon.svg" />
+    <meta name="theme-color" content="#08080a" />
+
+    <!-- Partage : Discord, Twitter/X, iMessage... -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.fullName} />
+    <meta property="og:locale" content={site.locale} />
+    <meta property="og:title" content={titreComplet} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogAbsolue} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={titreComplet} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogAbsolue} />
+
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <!-- Donnees structurees : aide les moteurs a comprendre qu'il
+         s'agit d'un projet de jeu et pas d'une page quelconque. -->
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        name: site.fullName,
+        url: site.url,
+        description: site.description,
+        inLanguage: 'fr-FR',
+      })}
+    />
+  </head>
+
+  <body class="min-h-screen antialiased">
+    <!-- Lien d'evitement : premier element focusable, invisible tant
+         qu'on ne navigue pas au clavier. -->
+    <a
+      href="#contenu"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-ember focus:px-4 focus:py-2 focus:font-semibold focus:text-ink"
+    >
+      Aller au contenu
+    </a>
+
+    <Header solid={solidHeader} />
+
+    <main id="contenu">
+      <slot />
+    </main>
+
+    <Footer />
+
+    <script>
+      // ========================================================
+      //  REVELATION AU SCROLL
+      //  Un observateur unique pour toute la page. Chaque element
+      //  est libere apres son apparition : aucun cout residuel.
+      // ========================================================
+      const reduit = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+      function initReveal() {
+        const cibles = document.querySelectorAll('[data-reveal]');
+        if (reduit.matches) {
+          cibles.forEach((el) => el.classList.add('is-visible'));
+          return;
+        }
+
+        const io = new IntersectionObserver(
+          (entrees) => {
+            entrees.forEach((e) => {
+              if (!e.isIntersecting) return;
+              e.target.classList.add('is-visible');
+              io.unobserve(e.target);
+            });
+          },
+          { rootMargin: '0px 0px -12% 0px', threshold: 0.08 }
+        );
+
+        cibles.forEach((el) => io.observe(el));
+      }
+
+      // ========================================================
+      //  PARALLAXE
+      //  Pilotee par rAF et non par l'evenement scroll : le
+      //  navigateur ne recalcule qu'une fois par image.
+      // ========================================================
+      function initParallax() {
+        const items = Array.from(
+          document.querySelectorAll<HTMLElement>('[data-parallax]')
+        );
+        if (!items.length || reduit.matches) return;
+        if (window.innerWidth < 768) return; // inutile et couteux sur mobile
+
+        let tick = false;
+
+        const placer = () => {
+          const h = window.innerHeight;
+          for (const el of items) {
+            const r = el.getBoundingClientRect();
+            if (r.bottom < -200 || r.top > h + 200) continue;
+            const vitesse = parseFloat(el.dataset.parallax || '0.15');
+            const centre = r.top + r.height / 2 - h / 2;
+            el.style.transform = `translate3d(0, ${(-centre * vitesse).toFixed(1)}px, 0)`;
+          }
+          tick = false;
+        };
+
+        const onScroll = () => {
+          if (tick) return;
+          tick = true;
+          requestAnimationFrame(placer);
+        };
+
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', onScroll, { passive: true });
+        placer();
+      }
+
+      initReveal();
+      initParallax();
+
+      // Astro remplace le DOM lors des transitions de page :
+      // on relance les observateurs a chaque navigation.
+      document.addEventListener('astro:page-load', () => {
+        initReveal();
+        initParallax();
+      });
+    </script>
+  </body>
+</html>

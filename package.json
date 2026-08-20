@@ -1,0 +1,21 @@
+{
+  "name": "arch-smp-site",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Site officiel de la SMP A-R-C-H",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.0",
+    "@fontsource-variable/archivo": "^5.2.14",
+    "@fontsource-variable/inter": "^5.2.14",
+    "@tailwindcss/vite": "^4.1.18",
+    "astro": "^5.16.0",
+    "tailwindcss": "^4.1.18"
+  }
+}

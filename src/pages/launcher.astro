@@ -1,0 +1,156 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/ui/PageHeader.astro';
+import Section from '../components/ui/Section.astro';
+import SectionTitle from '../components/ui/SectionTitle.astro';
+import Etapes from '../components/launcher/Etapes.astro';
+import Transparence from '../components/launcher/Transparence.astro';
+import CarteTelechargement from '../components/launcher/CarteTelechargement.astro';
+import CtaFinal from '../components/home/CtaFinal.astro';
+import { launcher, server, links } from '../config/site';
+---
+
+<BaseLayout
+  title="Le launcher"
+  description="Le launcher A·R·C·H installe Minecraft, NeoForge, Java et les 340 mods de la saison. Code ouvert, fichiers vérifiables."
+  solidHeader
+>
+  <PageHeader
+    eyebrow="Le launcher"
+    title="Un programme, une tâche"
+    lede="Installer exactement ce qu'il faut pour rejoindre la saison, le tenir à jour, et lancer le jeu. Rien d'autre."
+  />
+
+  <!-- Telechargement + ce qu'il installe -->
+  <Section spacing="normal">
+    <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:items-start lg:gap-14">
+      <CarteTelechargement />
+
+      <div data-reveal="right" style="--reveal-delay:120ms">
+        <h2 class="display-md mb-5 text-bone">Ce qu'il installe</h2>
+        <ul class="flex flex-col gap-3">
+          {
+            launcher.installs.map((item, i) => (
+              <li class="flex items-center gap-3.5 rounded-xl border border-bone/8 bg-surface/40 px-5 py-4">
+                <span
+                  class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ember/12 text-[0.6875rem] font-bold text-ember"
+                  aria-hidden="true"
+                >
+                  {i + 1}
+                </span>
+                <span class="text-[0.9375rem] text-bone-dim">{item}</span>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="mt-5 text-sm leading-relaxed text-muted">
+          Tout est installé dans le dossier que tu choisis, séparé de ton
+          Minecraft habituel. Tes autres mondes ne sont pas touchés.
+        </p>
+      </div>
+    </div>
+  </Section>
+
+  <div class="shell"><div class="rule"></div></div>
+
+  <!-- Installation -->
+  <Section>
+    <SectionTitle
+      eyebrow="Installation"
+      title="Cinq étapes, une seule fois"
+      lede="Les fois suivantes, un clic sur Jouer suffit."
+    />
+    <div class="mt-14">
+      <Etapes />
+    </div>
+  </Section>
+
+  <!-- Transparence -->
+  <Section class="relative">
+    <SectionTitle
+      eyebrow="Transparence"
+      title="Vous téléchargez quoi, exactement ?"
+      lede="On ne va pas écrire « garanti sans virus » : personne ne peut le prouver. On préfère expliquer ce que fait le programme et vous donner de quoi vérifier."
+    />
+    <div class="mt-14">
+      <Transparence />
+    </div>
+  </Section>
+
+  <!-- Verification technique -->
+  <Section spacing="serre">
+    <div class="card p-8 md:p-10">
+      <h2 class="display-md mb-4 text-bone" data-reveal>Vérifier par vous-même</h2>
+      <p class="mb-8 max-w-2xl text-[0.9375rem] leading-relaxed text-bone-dim" data-reveal style="--reveal-delay:60ms">
+        Chaque archive du pack est publiée avec son empreinte SHA-256, et le
+        launcher la revérifie après téléchargement avant d'installer quoi que
+        ce soit. Si une archive est corrompue ou modifiée, l'installation
+        s'arrête.
+      </p>
+
+      <div class="grid gap-4 sm:grid-cols-2" data-reveal style="--reveal-delay:120ms">
+        <a
+          href={launcher.manifestUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="group flex items-start gap-4 rounded-2xl border border-bone/8 bg-ink-2 p-5 transition-colors duration-400 hover:border-ember/25"
+        >
+          <span class="mt-0.5 text-ember" aria-hidden="true">
+            <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M9 3h6l5 5v13H4V3h5Zm5 0v6h6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <span class="min-w-0">
+            <span class="mb-1 block font-semibold text-bone">Le manifeste</span>
+            <span class="block text-sm leading-relaxed text-muted">
+              La liste des {launcher.stats.mods + launcher.stats.configFiles} fichiers,
+              avec l'empreinte de chacun.
+            </span>
+          </span>
+        </a>
+
+        <a
+          href={links.githubReleases}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="group flex items-start gap-4 rounded-2xl border border-bone/8 bg-ink-2 p-5 transition-colors duration-400 hover:border-ember/25"
+        >
+          <span class="mt-0.5 text-ember" aria-hidden="true">
+            <svg viewBox="0 0 24 24" class="h-5 w-5" fill="currentColor">
+              <path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.36 1.09 2.94.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z" />
+            </svg>
+          </span>
+          <span class="min-w-0">
+            <span class="mb-1 block font-semibold text-bone">Les releases</span>
+            <span class="block text-sm leading-relaxed text-muted">
+              Les fichiers publiés, leur date et leur taille.
+            </span>
+          </span>
+        </a>
+      </div>
+    </div>
+  </Section>
+
+  <!-- Compatibilite -->
+  <Section spacing="serre">
+    <div class="grid gap-8 rounded-[var(--radius-card)] border border-bone/8 bg-surface/40 p-8 sm:grid-cols-3 md:p-10">
+      <div data-reveal>
+        <p class="eyebrow mb-3 text-faint">Systèmes</p>
+        <p class="text-[0.9375rem] text-bone-dim">{launcher.platforms.join(', ')}</p>
+        <p class="mt-2 text-xs text-faint">macOS et Linux ne sont pas encore pris en charge.</p>
+      </div>
+      <div data-reveal style="--reveal-delay:80ms">
+        <p class="eyebrow mb-3 text-faint">Compte requis</p>
+        <p class="text-[0.9375rem] text-bone-dim">Minecraft {server.edition}</p>
+        <p class="mt-2 text-xs text-faint">Connexion via la page officielle de Microsoft.</p>
+      </div>
+      <div data-reveal style="--reveal-delay:160ms">
+        <p class="eyebrow mb-3 text-faint">Espace disque</p>
+        <p class="text-[0.9375rem] text-bone-dim">Environ {launcher.stats.diskSpaceGb} Go</p>
+        <p class="mt-2 text-xs text-faint">Jeu, Java, mods et sauvegardes compris.</p>
+      </div>
+    </div>
+  </Section>
+
+  <CtaFinal />
+</BaseLayout>

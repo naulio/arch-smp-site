@@ -1,0 +1,141 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/ui/PageHeader.astro';
+import Section from '../components/ui/Section.astro';
+import SectionTitle from '../components/ui/SectionTitle.astro';
+import Stat from '../components/ui/Stat.astro';
+import CtaFinal from '../components/home/CtaFinal.astro';
+import { piliers, experiences, lore } from '../data/content';
+import { server, launcher } from '../config/site';
+---
+
+<BaseLayout
+  title="La SMP"
+  description="Le concept de la SMP A·R·C·H : un monde survie moddé en 1.21.1, joué entre amis, saison après saison."
+  solidHeader
+>
+  <PageHeader
+    eyebrow="La SMP"
+    title="Un monde, une saison, un groupe"
+    lede="A·R·C·H n'est pas un serveur public avec des grades à acheter. C'est une survie moddée entre amis, sur un monde qui dure et qu'on fait évoluer ensemble."
+  />
+
+  <!-- Chiffres -->
+  <Section spacing="serre">
+    <div class="grid grid-cols-2 gap-8 md:grid-cols-4">
+      <Stat valeur={server.minecraftVersion} label="Version Minecraft" note={server.edition} delay={0} />
+      <Stat valeur={String(launcher.stats.mods)} label="Mods" note="identiques pour tous" delay={80} />
+      <Stat valeur={server.loaderVersion} label={server.loader} note="chargeur de mods" delay={160} />
+      <Stat valeur={server.season} label="Saison en cours" note="monde persistant" delay={240} />
+    </div>
+  </Section>
+
+  <div class="shell"><div class="rule"></div></div>
+
+  <!-- Les piliers, en version longue -->
+  <Section>
+    <SectionTitle
+      eyebrow="Le principe"
+      title="Explorer, survivre, innover"
+      lede="Les trois mots du blason décrivent la façon dont la saison est construite."
+    />
+
+    <div class="mt-14 flex flex-col gap-px overflow-hidden rounded-[var(--radius-card)] border border-bone/8 bg-bone/8">
+      {
+        piliers.map((p, i) => (
+          <article
+            class="grid gap-6 bg-ink-2 p-8 md:grid-cols-[220px_minmax(0,1fr)] md:gap-10 md:p-10"
+            data-reveal
+            style={`--reveal-delay:${i * 90}ms`}
+          >
+            <div>
+              <h3 class="display-md text-bone">{p.titre}</h3>
+              <p class="mt-2 text-xs font-medium tracking-wide text-faint">{p.detail}</p>
+            </div>
+            <p class="text-[0.9375rem] leading-relaxed text-bone-dim md:text-base">
+              {p.texte}
+            </p>
+          </article>
+        ))
+      }
+    </div>
+  </Section>
+
+  <!-- Ce qui nous differencie -->
+  <Section class="relative">
+    <div class="grid gap-12 lg:grid-cols-2 lg:gap-16">
+      <div>
+        <SectionTitle
+          eyebrow="La différence"
+          title="Ce qu'on ne fait pas"
+          lede="Le plus simple pour comprendre A·R·C·H, c'est de dire ce qu'on a choisi d'éviter."
+        />
+      </div>
+
+      <ul class="flex flex-col gap-4">
+        {
+          [
+            ['Pas de boutique', "Aucun avantage à acheter. Personne ne commence avec une longueur d'avance."],
+            ['Pas de reset tous les mois', "Le monde reste. Ce que tu construis est encore là dans six mois."],
+            ['Pas de mini-jeux', "Une seule chose : la survie moddée. On préfère la faire bien."],
+            ['Pas de recrutement de masse', "On reste un groupe. On préfère se connaître que remplir un compteur."],
+          ].map(([titre, texte], i) => (
+            <li
+              class="flex gap-4 rounded-2xl border border-bone/8 bg-surface/40 p-5 transition-colors duration-500 hover:border-bone/15 md:p-6"
+              data-reveal
+              style={`--reveal-delay:${i * 80}ms`}
+            >
+              <span class="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-ember" aria-hidden="true" />
+              <div>
+                <p class="mb-1 font-semibold text-bone">{titre}</p>
+                <p class="text-sm leading-relaxed text-muted">{texte}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </Section>
+
+  <!-- Ce qu'on y fait -->
+  <Section>
+    <SectionTitle eyebrow="Au quotidien" title="Une saison, ça ressemble à quoi" />
+    <div class="mt-14 grid gap-5 md:grid-cols-2">
+      {
+        experiences.map((e, i) => (
+          <article
+            class="card group p-7 transition-[transform,border-color] duration-500 hover:-translate-y-1 hover:border-ember/25 md:p-8"
+            data-reveal
+            style={`--reveal-delay:${i * 90}ms`}
+          >
+            <span class="eyebrow mb-4 block text-faint transition-colors duration-500 group-hover:text-ember">
+              {e.tag}
+            </span>
+            <h3 class="display-md mb-3 text-bone">{e.titre}</h3>
+            <p class="text-[0.9375rem] leading-relaxed text-bone-dim">{e.texte}</p>
+          </article>
+        ))
+      }
+    </div>
+  </Section>
+
+  {/* Le lore n'apparait que si data/content.ts en contient.
+      Rien n'est invente a la place de l'equipe. */}
+  {
+    lore.length > 0 && (
+      <Section>
+        <SectionTitle eyebrow="Le lore" title="L'histoire du monde" />
+        <div class="mt-14 flex flex-col gap-5">
+          {lore.map((l, i) => (
+            <article class="card p-8" data-reveal style={`--reveal-delay:${i * 80}ms`}>
+              <h3 class="display-md mb-3 text-bone">{l.titre}</h3>
+              <p class="text-[0.9375rem] leading-relaxed text-bone-dim">{l.texte}</p>
+            </article>
+          ))}
+        </div>
+      </Section>
+    )
+  }
+
+  <CtaFinal />
+</BaseLayout>

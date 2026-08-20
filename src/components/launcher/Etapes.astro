@@ -1,0 +1,27 @@
+---
+import { etapesInstallation } from '../../data/content';
+---
+
+<ol class="relative flex flex-col gap-px overflow-hidden rounded-[var(--radius-card)] border border-bone/8 bg-bone/8">
+  {
+    etapesInstallation.map((e, i) => (
+      <li
+        class="group relative flex gap-5 bg-ink-2 p-6 transition-colors duration-500 hover:bg-surface md:gap-7 md:p-8"
+        data-reveal
+        style={`--reveal-delay:${i * 70}ms`}
+      >
+        <span
+          class="shrink-0 font-display text-2xl leading-none text-faint transition-colors duration-500 group-hover:text-ember md:text-3xl"
+          style="font-variation-settings:'wdth' 115,'wght' 700"
+          aria-hidden="true"
+        >
+          {e.num}
+        </span>
+        <div class="min-w-0">
+          <h3 class="mb-1.5 font-semibold text-bone md:text-lg">{e.titre}</h3>
+          <p class="text-[0.9375rem] leading-relaxed text-muted">{e.texte}</p>
+        </div>
+      </li>
+    ))
+  }
+</ol>

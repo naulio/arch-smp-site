@@ -1,0 +1,38 @@
+---
+import { experiences } from '../../data/content';
+import Section from '../ui/Section.astro';
+import SectionTitle from '../ui/SectionTitle.astro';
+---
+
+<Section id="experience" class="relative">
+  <!-- Filet vertical qui traverse la section : rappelle une colonne,
+       structure la lecture, coute une div. -->
+  <div
+    class="pointer-events-none absolute left-1/2 top-0 hidden h-full w-px -translate-x-1/2 bg-gradient-to-b from-transparent via-bone/[0.06] to-transparent lg:block"
+    aria-hidden="true"
+  ></div>
+
+  <SectionTitle
+    eyebrow="Sur le serveur"
+    title="Ce qu'on y fait, vraiment"
+    lede="Pas de classement, pas de grade à débloquer. On joue ensemble sur un monde qui reste."
+  />
+
+  <div class="mt-16 grid gap-px overflow-hidden rounded-[var(--radius-card)] border border-bone/8 bg-bone/8 md:mt-20 md:grid-cols-2">
+    {
+      experiences.map((e, i) => (
+        <article
+          class="group relative bg-ink-2 p-8 transition-colors duration-500 hover:bg-surface md:p-10"
+          data-reveal
+          style={`--reveal-delay:${i * 90}ms`}
+        >
+          <span class="eyebrow mb-4 block text-faint transition-colors duration-500 group-hover:text-ember">
+            {e.tag}
+          </span>
+          <h3 class="display-md mb-3 text-bone">{e.titre}</h3>
+          <p class="text-[0.9375rem] leading-relaxed text-bone-dim">{e.texte}</p>
+        </article>
+      ))
+    }
+  </div>
+</Section>

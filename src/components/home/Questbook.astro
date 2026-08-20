@@ -1,0 +1,107 @@
+---
+import Section from '../ui/Section.astro';
+import { questbook } from '../../data/lore';
+
+/**
+ * Les chiffres du questbook.
+ *
+ * Ils arrivent juste apres le livre de lore : on vient de raconter
+ * le monde, on montre maintenant l'ampleur de ce qui a ete ecrit
+ * pour lui. Les compteurs s'animent une seule fois, a l'entree.
+ */
+const chiffres = [
+  { valeur: questbook.quetes, label: 'quêtes écrites', note: 'à la main, une par une' },
+  { valeur: questbook.chapitres, label: 'chapitres', note: 'répartis en 10 onglets' },
+  { valeur: questbook.modsCouverts, label: 'mods couverts', note: 'sur 107, soit la totalité' },
+  { valeur: questbook.itemsIndexes, label: 'objets indexés', note: 'vérifiés dans le registre du jeu' },
+];
+---
+
+<Section id="questbook" class="relative overflow-hidden border-y border-bone/8">
+  <div
+    class="ember-glow pointer-events-none absolute left-1/2 top-0 h-[300px] w-[70vw] -translate-x-1/2 -translate-y-1/2 opacity-25 blur-[110px]"
+    aria-hidden="true"
+  >
+  </div>
+
+  <div class="relative text-center">
+    <div class="mb-5 flex items-center justify-center gap-3" data-reveal>
+      <span class="h-px w-8 bg-ember/50"></span>
+      <span class="eyebrow">Le journal de l’Arpenteur</span>
+      <span class="h-px w-8 bg-ember/50"></span>
+    </div>
+
+    <h2 class="display-lg mx-auto mb-5 max-w-3xl text-bone" data-reveal style="--reveal-delay:60ms">
+      Le carnet n’est pas un tutoriel
+    </h2>
+
+    <p class="lede mx-auto mb-16 max-w-2xl" data-reveal style="--reveal-delay:120ms">
+      C’est un objet du monde. Il vous parle à la deuxième personne, en marge
+      des quêtes, comme des notes qu’on relit. Et il y en a beaucoup.
+    </p>
+
+    <dl class="grid grid-cols-2 gap-x-6 gap-y-12 md:grid-cols-4">
+      {
+        chiffres.map((c, i) => (
+          <div data-reveal style={`--reveal-delay:${i * 90}ms`}>
+            <dd
+              class="compteur font-display text-bone"
+              data-vers={c.valeur}
+              style="font-variation-settings:'wdth' 118,'wght' 800;font-size:clamp(2.5rem,6vw,4rem);line-height:1"
+            >
+              0
+            </dd>
+            <dt class="mt-3 text-sm font-medium text-bone-dim">{c.label}</dt>
+            <p class="mt-1 text-xs text-faint">{c.note}</p>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</Section>
+
+<script>
+  // Compteurs : montent une seule fois, quand ils entrent a l'ecran.
+  function initCompteurs() {
+    const reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const cibles = document.querySelectorAll('.compteur');
+
+    const ecrire = (el, v) => {
+      el.textContent = new Intl.NumberFormat('fr-FR').format(Math.round(v));
+    };
+
+    if (reduit) {
+      cibles.forEach((el) => ecrire(el, Number(el.dataset.vers || 0)));
+      return;
+    }
+
+    const io = new IntersectionObserver(
+      (entrees) => {
+        entrees.forEach((e) => {
+          if (!e.isIntersecting) return;
+          const el = e.target;
+          io.unobserve(el);
+
+          const fin = Number(el.dataset.vers || 0);
+          const duree = 1500;
+          const t0 = performance.now();
+
+          const pas = (t) => {
+            const p = Math.min(1, (t - t0) / duree);
+            // Decelere fort a la fin : le chiffre se pose.
+            const e2 = 1 - Math.pow(1 - p, 3);
+            ecrire(el, fin * e2);
+            if (p < 1) requestAnimationFrame(pas);
+          };
+          requestAnimationFrame(pas);
+        });
+      },
+      { threshold: 0.4 }
+    );
+
+    cibles.forEach((el) => io.observe(el));
+  }
+
+  initCompteurs();
+  document.addEventListener('astro:page-load', initCompteurs);
+</script>

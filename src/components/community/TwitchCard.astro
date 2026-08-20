@@ -1,0 +1,127 @@
+---
+import { links, twitch } from '../../config/site';
+
+/**
+ * Integration Twitch.
+ *
+ * Le lecteur n'est PAS charge au chargement de la page : un iframe
+ * Twitch tire plusieurs centaines de kilo-octets et des scripts
+ * tiers. On affiche d'abord une facade — l'apercu public de la
+ * chaine — et le vrai lecteur ne s'insere qu'au clic.
+ *
+ * L'apercu vient d'une URL publique de Twitch, sans cle ni compte.
+ * Quand la chaine est hors ligne, Twitch renvoie une image neutre :
+ * on n'annonce donc jamais un direct qui n'existe pas.
+ */
+interface Props {
+  compact?: boolean;
+}
+const { compact = false } = Astro.props;
+
+const apercu = `https://static-cdn.jtvnw.net/previews-ttv/live_user_${twitch.channel}-1280x720.jpg`;
+const parents = twitch.parents.map((p) => `parent=${p}`).join('&');
+const urlLecteur = `https://player.twitch.tv/?channel=${twitch.channel}&${parents}&autoplay=true&muted=false`;
+---
+
+<div
+  class="card group relative overflow-hidden"
+  data-twitch
+  data-src={urlLecteur}
+>
+  <!-- Facade -->
+  <div class="relative aspect-video w-full overflow-hidden bg-surface-2" data-facade>
+    <img
+      src={apercu}
+      alt={`Aperçu de la chaîne Twitch ${twitch.channel}`}
+      loading="lazy"
+      decoding="async"
+      width="1280"
+      height="720"
+      class="h-full w-full object-cover opacity-70 transition-[transform,opacity] duration-700 group-hover:scale-[1.03] group-hover:opacity-85"
+      onerror="this.style.display='none'"
+    />
+    <div class="absolute inset-0 bg-gradient-to-t from-ink via-ink/25 to-transparent"></div>
+
+    <!-- Bouton de lecture -->
+    <button
+      type="button"
+      data-play
+      class="absolute inset-0 flex flex-col items-center justify-center gap-4 transition-colors duration-300 hover:bg-ink/20"
+      aria-label={`Charger le lecteur Twitch de ${twitch.channel}`}
+    >
+      <span
+        class="flex h-16 w-16 items-center justify-center rounded-full border border-bone/20 bg-ink/60 backdrop-blur-md transition-[transform,background-color,border-color] duration-300 group-hover:scale-110 group-hover:border-ember/50 group-hover:bg-ember/15"
+      >
+        <svg viewBox="0 0 24 24" class="ml-1 h-6 w-6 text-bone" fill="currentColor" aria-hidden="true">
+          <path d="M8 5.5v13l11-6.5-11-6.5Z" />
+        </svg>
+      </span>
+      <span class="text-sm font-medium text-bone-dim">Regarder la chaîne</span>
+    </button>
+  </div>
+
+  <!-- Pied de carte -->
+  {
+    !compact && (
+      <div class="flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex items-center gap-3.5">
+          <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#9146FF]/15 text-[#a970ff]">
+            <svg viewBox="0 0 24 24" class="h-5 w-5" fill="currentColor" aria-hidden="true">
+              <path d="M4.3 3 3 6.2v13h4.5V22h2.5l2.5-2.8h3.7L21 14.6V3H4.3Zm14.9 10.8-2.6 2.6h-4l-2.2 2.2v-2.2H7.1V4.6h12.1v9.2Z" />
+              <path d="M16.6 7.5h1.6v4.6h-1.6zM12.3 7.5h1.6v4.6h-1.6z" />
+            </svg>
+          </span>
+          <div class="min-w-0">
+            <p class="truncate font-semibold text-bone">{twitch.channel}</p>
+            <p class="text-[0.8125rem] text-muted">
+              La saison se joue aussi en direct
+            </p>
+          </div>
+        </div>
+
+        <a
+          href={links.twitch}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex shrink-0 items-center gap-2 rounded-full border border-bone/12 px-5 py-2.5 text-sm font-semibold text-bone transition-[background-color,border-color] duration-300 hover:border-[#9146FF]/50 hover:bg-[#9146FF]/10"
+        >
+          Ouvrir sur Twitch
+          <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 opacity-60" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M7 17 17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </a>
+      </div>
+    )
+  }
+</div>
+
+<script>
+  // Le lecteur Twitch ne s'insere qu'au clic : la page se charge
+  // sans aucune requete vers un domaine tiers.
+  function initTwitch() {
+    document.querySelectorAll<HTMLElement>('[data-twitch]').forEach((carte) => {
+      const bouton = carte.querySelector<HTMLButtonElement>('[data-play]');
+      const facade = carte.querySelector<HTMLElement>('[data-facade]');
+      const src = carte.dataset.src;
+      if (!bouton || !facade || !src) return;
+
+      bouton.addEventListener(
+        'click',
+        () => {
+          const cadre = document.createElement('iframe');
+          cadre.src = src;
+          cadre.title = 'Lecteur Twitch';
+          cadre.allowFullscreen = true;
+          cadre.setAttribute('allow', 'autoplay; fullscreen');
+          cadre.className = 'absolute inset-0 h-full w-full border-0';
+          facade.innerHTML = '';
+          facade.appendChild(cadre);
+        },
+        { once: true }
+      );
+    });
+  }
+
+  initTwitch();
+  document.addEventListener('astro:page-load', initTwitch);
+</script>

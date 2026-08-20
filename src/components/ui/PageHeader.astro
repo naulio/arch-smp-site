@@ -1,0 +1,37 @@
+---
+interface Props {
+  eyebrow: string;
+  title: string;
+  lede?: string;
+}
+const { eyebrow, title, lede } = Astro.props;
+---
+
+<header class="relative overflow-hidden border-b border-bone/8 pb-16 pt-32 md:pb-24 md:pt-44">
+  <div
+    class="ember-glow pointer-events-none absolute -top-32 left-1/2 h-[380px] w-[80vw] -translate-x-1/2 opacity-30 blur-[100px]"
+    aria-hidden="true"
+  ></div>
+  <div
+    class="pointer-events-none absolute inset-0 opacity-40"
+    aria-hidden="true"
+    style="background-image:linear-gradient(rgba(244,241,234,0.02) 1px,transparent 1px);background-size:100% 48px"
+  ></div>
+
+  <div class="shell relative">
+    <div class="mb-5 flex items-center gap-3" data-reveal>
+      <span class="h-px w-8 bg-ember/50"></span>
+      <span class="eyebrow">{eyebrow}</span>
+    </div>
+    <h1 class="display-xl max-w-4xl text-bone" data-reveal style="--reveal-delay:60ms">
+      {title}
+    </h1>
+    {
+      lede && (
+        <p class="lede mt-6 max-w-2xl" data-reveal style="--reveal-delay:120ms">
+          {lede}
+        </p>
+      )
+    }
+  </div>
+</header>

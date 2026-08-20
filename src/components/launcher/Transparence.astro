@@ -1,0 +1,54 @@
+---
+import { transparence } from '../../data/content';
+import { links } from '../../config/site';
+
+/**
+ * Section de confiance.
+ *
+ * Chaque reponse doit rester verifiable. On n'ecrit jamais
+ * "garanti sans virus" : on explique ce que fait le programme et
+ * on donne les moyens de le controler. La transparence remplace
+ * la promesse.
+ */
+---
+
+<div class="flex flex-col gap-px overflow-hidden rounded-[var(--radius-card)] border border-bone/8 bg-bone/8">
+  {
+    transparence.map((t, i) => (
+      <details
+        class="group bg-ink-2 transition-colors duration-300 open:bg-surface"
+        data-reveal
+        style={`--reveal-delay:${i * 60}ms`}
+      >
+        <summary
+          class="flex cursor-pointer list-none items-center justify-between gap-6 p-6 text-left transition-colors hover:text-bone md:p-7 [&::-webkit-details-marker]:hidden"
+        >
+          <h3 class="font-semibold text-bone md:text-lg">{t.question}</h3>
+          <span
+            class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-bone/12 text-muted transition-[transform,border-color,color] duration-400 group-open:rotate-45 group-open:border-ember/40 group-open:text-ember"
+            aria-hidden="true"
+          >
+            <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.4">
+              <path d="M12 5v14M5 12h14" stroke-linecap="round" />
+            </svg>
+          </span>
+        </summary>
+        <div class="px-6 pb-7 md:px-7">
+          <p class="max-w-2xl text-[0.9375rem] leading-relaxed text-bone-dim">
+            {t.reponse}
+          </p>
+        </div>
+      </details>
+    ))
+  }
+</div>
+
+<p class="mt-6 text-sm text-muted">
+  Le code du launcher et la liste des fichiers sont consultables sur
+  <a
+    href={links.github}
+    target="_blank"
+    rel="noopener noreferrer"
+    class="font-medium text-ember underline decoration-ember/30 underline-offset-4 transition-colors hover:decoration-ember"
+  >GitHub</a>.
+</p>

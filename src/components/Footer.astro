@@ -1,0 +1,104 @@
+---
+import { site, links, nav, server, launcher, discordReady } from '../config/site';
+import Crest from './ui/Crest.astro';
+
+const annee = new Date().getFullYear();
+
+const colonnes = [
+  {
+    titre: 'Le serveur',
+    liens: [
+      { label: 'La SMP', href: '/smp' },
+      { label: 'Le launcher', href: '/launcher' },
+      { label: 'Communauté', href: '/communaute' },
+      { label: 'Télécharger', href: '/telecharger' },
+    ],
+  },
+  {
+    titre: 'Ailleurs',
+    liens: [
+      { label: 'Twitch', href: links.twitch, externe: true },
+      { label: 'GitHub', href: links.github, externe: true },
+      ...(discordReady
+        ? [{ label: 'Discord', href: links.discord, externe: true }]
+        : []),
+    ],
+  },
+];
+---
+
+<footer class="relative border-t border-bone/8 bg-ink-2">
+  <div class="shell py-16 md:py-20">
+    <div class="grid gap-12 md:grid-cols-[minmax(0,1.6fr)_repeat(2,minmax(0,1fr))] md:gap-8">
+      <!-- Marque + note -->
+      <div>
+        <div class="mb-5 flex items-center gap-3">
+          <Crest class="h-8 w-auto text-ember" />
+          <span
+            class="font-display text-lg tracking-[0.16em] text-bone"
+            style="font-variation-settings:'wdth' 118,'wght' 800"
+          >
+            ARCH
+          </span>
+        </div>
+        <p class="max-w-xs text-sm leading-relaxed text-muted">
+          {site.pitch}
+        </p>
+
+        <!-- Info technique, discrete, mais verifiable -->
+        <dl class="mt-7 flex flex-wrap gap-x-6 gap-y-2 text-xs">
+          <div class="flex gap-1.5">
+            <dt class="text-faint">Version</dt>
+            <dd class="text-bone-dim">{server.minecraftVersion}</dd>
+          </div>
+          <div class="flex gap-1.5">
+            <dt class="text-faint">Loader</dt>
+            <dd class="text-bone-dim">{server.loader} {server.loaderVersion}</dd>
+          </div>
+          <div class="flex gap-1.5">
+            <dt class="text-faint">Pack</dt>
+            <dd class="text-bone-dim">v{launcher.version}</dd>
+          </div>
+        </dl>
+      </div>
+
+      {
+        colonnes.map((col) => (
+          <nav aria-label={col.titre}>
+            <h2 class="eyebrow mb-4 text-faint">{col.titre}</h2>
+            <ul class="flex flex-col gap-2.5">
+              {col.liens.map((l) => (
+                <li>
+                  <a
+                    href={l.href}
+                    {...('externe' in l && l.externe
+                      ? { target: '_blank', rel: 'noopener noreferrer' }
+                      : {})}
+                    class="group inline-flex items-center gap-1.5 text-sm text-bone-dim transition-colors duration-300 hover:text-ember"
+                  >
+                    {l.label}
+                    {'externe' in l && l.externe && (
+                      <svg viewBox="0 0 24 24" class="h-3 w-3 opacity-0 transition-opacity duration-300 group-hover:opacity-60" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+                        <path d="M7 17 17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    )}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))
+      }
+    </div>
+
+    <div class="rule my-10"></div>
+
+    <div class="flex flex-col gap-4 text-xs text-faint sm:flex-row sm:items-center sm:justify-between">
+      <p>© {annee} {site.fullName}. Projet communautaire.</p>
+      <p class="max-w-md sm:text-right">
+        Non affilié à Mojang Studios ni à Microsoft. Minecraft est une marque
+        de Mojang Studios.
+      </p>
+    </div>
+  </div>
+</footer>

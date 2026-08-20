@@ -1,0 +1,78 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/ui/PageHeader.astro';
+import Section from '../components/ui/Section.astro';
+import SectionTitle from '../components/ui/SectionTitle.astro';
+import CarteTelechargement from '../components/launcher/CarteTelechargement.astro';
+import Etapes from '../components/launcher/Etapes.astro';
+import Transparence from '../components/launcher/Transparence.astro';
+import Button from '../components/ui/Button.astro';
+import { server, launcher } from '../config/site';
+
+const prerequis = [
+  ['Un compte Minecraft', `${server.edition}. Le launcher ne fonctionne pas sans compte valide.`],
+  ['Windows 10 ou 11', 'macOS et Linux ne sont pas encore pris en charge.'],
+  [`Environ ${launcher.stats.diskSpaceGb} Go libres`, 'Jeu, Java, mods et sauvegardes compris.'],
+  ['Une connexion correcte', `Le premier téléchargement fait environ ${launcher.stats.downloadSizeMb} Mo, plus le jeu.`],
+];
+---
+
+<BaseLayout
+  title="Télécharger"
+  description="Télécharge le launcher A·R·C·H et rejoins la saison. Windows, ~8 Go d'espace, compte Minecraft Java requis."
+  solidHeader
+>
+  <PageHeader
+    eyebrow="Téléchargement"
+    title="Rejoindre la saison"
+    lede="Une dizaine de minutes la première fois, puis un clic à chaque session."
+  />
+
+  <Section spacing="normal">
+    <div class="grid gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-start lg:gap-14">
+      <CarteTelechargement />
+
+      <div class="card p-7 md:p-8" data-reveal="right" style="--reveal-delay:120ms">
+        <h2 class="display-md mb-6 text-bone">Avant de commencer</h2>
+        <ul class="flex flex-col gap-5">
+          {
+            prerequis.map(([titre, texte]) => (
+              <li class="flex gap-3.5">
+                <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-ember" aria-hidden="true" />
+                <div>
+                  <p class="mb-0.5 font-semibold text-bone">{titre}</p>
+                  <p class="text-sm leading-relaxed text-muted">{texte}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </Section>
+
+  <div class="shell"><div class="rule"></div></div>
+
+  <Section>
+    <SectionTitle eyebrow="Ensuite" title="Comment ça se passe" />
+    <div class="mt-14">
+      <Etapes />
+    </div>
+  </Section>
+
+  <Section>
+    <SectionTitle
+      eyebrow="Transparence"
+      title="Les questions qu'on nous pose"
+      lede="Télécharger un programme sur internet mérite quelques réponses claires."
+    />
+    <div class="mt-14">
+      <Transparence />
+    </div>
+    <div class="mt-10" data-reveal>
+      <Button href="/launcher" variant="secondaire">
+        Tout savoir sur le launcher
+      </Button>
+    </div>
+  </Section>
+</BaseLayout>

@@ -1,0 +1,303 @@
+---
+import { chapitresLore } from '../../data/lore';
+
+/**
+ * ============================================================
+ *  LE LIVRE
+ * ============================================================
+ *
+ *  Rupture volontaire au milieu de la page. Le fond bascule au
+ *  noir total, un livre s'ouvre, ses pages se tournent au scroll,
+ *  puis le site reprend.
+ *
+ *  Techniquement : une section haute (500vh) contient un panneau
+ *  colle en position sticky. La position de scroll DANS cette
+ *  section pilote l'ouverture du livre puis le defilement des
+ *  chapitres. Aucune bibliotheque : un observateur et une boucle
+ *  d'animation.
+ */
+const nb = chapitresLore.length;
+---
+
+<section
+  id="livre"
+  class="relative bg-black"
+  style={`height:${(nb + 2) * 100}vh`}
+  aria-labelledby="titre-livre"
+>
+  <div class="sticky top-0 flex h-[100svh] items-center justify-center overflow-hidden">
+    <!-- Poussiere en suspension : cinq particules, pas cinq cents. -->
+    <div class="pointer-events-none absolute inset-0" aria-hidden="true">
+      <span class="poussiere" style="--x:12%;--d:0s;--t:19s"></span>
+      <span class="poussiere" style="--x:31%;--d:4s;--t:23s"></span>
+      <span class="poussiere" style="--x:58%;--d:9s;--t:21s"></span>
+      <span class="poussiere" style="--x:74%;--d:2s;--t:26s"></span>
+      <span class="poussiere" style="--x:89%;--d:7s;--t:18s"></span>
+    </div>
+
+    <!-- Halo du livre -->
+    <div
+      id="livre-halo"
+      class="pointer-events-none absolute h-[80vmin] w-[80vmin] rounded-full opacity-0 blur-[100px]"
+      style="background:radial-gradient(circle,#e9a23b 0%,transparent 65%)"
+      aria-hidden="true"
+    >
+    </div>
+
+    <!-- ===== LE LIVRE ===== -->
+    <div
+      id="livre-objet"
+      class="relative w-full max-w-4xl px-5"
+      style="perspective:1800px"
+    >
+      <div
+        id="livre-corps"
+        class="relative mx-auto aspect-[16/10] w-full will-change-transform"
+        style="transform-style:preserve-3d"
+      >
+        <!-- Couverture : reliure sombre, blason grave -->
+        <div
+          id="livre-couverture"
+          class="absolute inset-0 origin-left rounded-r-lg rounded-l-sm will-change-transform"
+          style="transform-style:preserve-3d;background:linear-gradient(135deg,#20202a,#141419 60%,#0d0d11)"
+        >
+          <div class="absolute inset-0 rounded-r-lg rounded-l-sm border border-ember/15"></div>
+          <div class="absolute inset-y-0 left-0 w-3 rounded-l-sm bg-gradient-to-r from-black/70 to-transparent"></div>
+          <div class="absolute inset-0 flex flex-col items-center justify-center gap-5">
+            <svg viewBox="0 0 48 56" class="h-16 w-auto text-ember/70 md:h-20" aria-hidden="true">
+              <path
+                d="M24 2 4 8v22c0 10.5 8.2 19.4 20 24 11.8-4.6 20-13.5 20-24V8L24 2Z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linejoin="round"></path>
+              <g stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <path d="m17 18 14 16"></path>
+                <path d="M31 18 17 34"></path>
+              </g>
+            </svg>
+            <p
+              class="font-display text-ember/80"
+              style="font-variation-settings:'wdth' 118,'wght' 700;font-size:clamp(1rem,2.4vw,1.6rem);letter-spacing:0.3em"
+            >
+              CHRONIQUES
+            </p>
+          </div>
+        </div>
+
+        <!-- Pages : le contenu, revele une fois la couverture ouverte -->
+        <div
+          id="livre-pages"
+          class="absolute inset-0 rounded-lg opacity-0"
+          style="background:linear-gradient(180deg,#16161c,#0e0e12)"
+        >
+          <div class="absolute inset-0 rounded-lg border border-bone/8"></div>
+          <!-- Reliure centrale -->
+          <div
+            class="absolute inset-y-6 left-1/2 hidden w-px -translate-x-1/2 bg-gradient-to-b from-transparent via-bone/12 to-transparent md:block"
+          >
+          </div>
+
+          {
+            chapitresLore.map((c, i) => (
+              <article
+                class="chapitre absolute inset-0 flex flex-col justify-center px-8 py-10 opacity-0 md:px-16 md:py-14"
+                data-chapitre={i}
+              >
+                <p class="eyebrow mb-4 text-ember/80">{c.numero}</p>
+                <h3
+                  class="display-lg mb-5 max-w-xl text-bone"
+                  id={i === 0 ? 'titre-livre' : undefined}
+                >
+                  {c.titre}
+                </h3>
+                <p class="max-w-lg text-[0.9375rem] leading-relaxed text-bone-dim md:text-base">
+                  {c.texte}
+                </p>
+                {c.note && (
+                  <p class="mt-6 max-w-md border-l-2 border-ember/30 pl-4 text-sm italic leading-relaxed text-muted">
+                    {c.note}
+                  </p>
+                )}
+              </article>
+            ))
+          }
+        </div>
+      </div>
+
+      <!-- Progression dans le livre -->
+      <div
+        id="livre-progression"
+        class="mx-auto mt-8 flex max-w-4xl items-center gap-2 opacity-0"
+        aria-hidden="true"
+      >
+        {
+          chapitresLore.map((_, i) => (
+            <span
+              class="point h-[3px] flex-1 rounded-full bg-bone/12 transition-colors duration-500"
+              data-point={i}
+            />
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .poussiere {
+    position: absolute;
+    left: var(--x);
+    bottom: -10px;
+    width: 2px;
+    height: 2px;
+    border-radius: 999px;
+    background: rgba(233, 162, 59, 0.5);
+    animation: monte var(--t) linear var(--d) infinite;
+  }
+
+  @keyframes monte {
+    0% {
+      transform: translateY(0) translateX(0);
+      opacity: 0;
+    }
+    12% {
+      opacity: 0.8;
+    }
+    88% {
+      opacity: 0.8;
+    }
+    100% {
+      transform: translateY(-105vh) translateX(28px);
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    /* Le livre devient une simple liste lisible : plus de 3D,
+       plus de sticky, tout le lore reste accessible. */
+    #livre {
+      height: auto !important;
+    }
+    #livre .sticky {
+      position: static;
+      height: auto;
+      padding: 4rem 0;
+    }
+    #livre-corps {
+      aspect-ratio: auto;
+      transform: none !important;
+    }
+    #livre-couverture {
+      display: none;
+    }
+    #livre-pages {
+      position: static;
+      opacity: 1 !important;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+    #livre .chapitre {
+      position: static;
+      opacity: 1 !important;
+      transform: none !important;
+    }
+    .poussiere {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  // ==========================================================
+  //  LE LIVRE
+  //  Phase 1 (0 -> 0.18)  : la couverture s'ouvre.
+  //  Phase 2 (0.18 -> 1)  : les chapitres defilent.
+  // ==========================================================
+  function initLivre() {
+    const section = document.getElementById('livre');
+    if (!section) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const couverture = document.getElementById('livre-couverture');
+    const pages = document.getElementById('livre-pages');
+    const corps = document.getElementById('livre-corps');
+    const halo = document.getElementById('livre-halo');
+    const progression = document.getElementById('livre-progression');
+    if (!couverture || !pages || !corps || !halo || !progression) return;
+
+    const chapitres = Array.from(section.querySelectorAll('.chapitre'));
+    const points = Array.from(section.querySelectorAll('.point'));
+    const n = chapitres.length;
+
+    let tick = false;
+
+    const rendre = () => {
+      tick = false;
+      const r = section.getBoundingClientRect();
+      const total = section.offsetHeight - window.innerHeight;
+      if (total <= 0) return;
+
+      // 0 en entrant dans la section, 1 en sortant.
+      const p = Math.max(0, Math.min(1, -r.top / total));
+
+      // --- Phase 1 : ouverture de la couverture
+      const ouv = Math.min(1, p / 0.18);
+      const angle = -ouv * 168;
+      couverture.style.transform = 'rotateY(' + angle.toFixed(1) + 'deg)';
+      couverture.style.opacity = String(Math.max(0, 1 - ouv * 1.1));
+
+      // Le livre se redresse et avance legerement
+      const inclinaison = (1 - ouv) * 12;
+      corps.style.transform =
+        'rotateX(' + inclinaison.toFixed(1) + 'deg) scale(' + (0.9 + ouv * 0.1).toFixed(3) + ')';
+
+      pages.style.opacity = String(Math.min(1, Math.max(0, (p - 0.12) / 0.1)));
+      halo.style.opacity = String(Math.min(0.32, ouv * 0.32));
+      progression.style.opacity = String(Math.min(1, Math.max(0, (p - 0.16) / 0.08)));
+
+      // --- Phase 2 : defilement des chapitres
+      const q = Math.max(0, (p - 0.18) / 0.82);
+      const pos = q * n;
+
+      chapitres.forEach((ch, i) => {
+        const d = pos - i;
+        // Palier puis fondu court. Une page reste seule et nette
+        // pendant l'essentiel de sa plage ; le croisement ne dure
+        // qu'un instant. Une simple decroissance lineaire laissait
+        // deux textes lisibles en meme temps.
+        const a = Math.abs(d);
+        const vis = Math.max(0, Math.min(1, (0.55 - a) / 0.2));
+        const el = ch;
+        el.style.opacity = String(vis);
+        // Deplacement franc : la page sortante quitte vraiment le cadre.
+        el.style.transform =
+          'translate3d(0,' + (-d * 120).toFixed(1) + 'px,0) scale(' +
+          (1 - Math.min(0.05, a * 0.08)).toFixed(3) + ')';
+        el.style.pointerEvents = vis > 0.6 ? 'auto' : 'none';
+        el.style.filter = 'blur(' + Math.min(4, a * 5).toFixed(1) + 'px)';
+      });
+
+      points.forEach((pt, i) => {
+        const actif = Math.floor(pos) === i || (i === n - 1 && pos >= n - 1);
+        (pt as HTMLElement).style.background = actif
+          ? 'var(--color-ember)'
+          : 'rgba(244,241,234,0.12)';
+      });
+    };
+
+    const surScroll = () => {
+      if (tick) return;
+      tick = true;
+      requestAnimationFrame(rendre);
+    };
+
+    window.addEventListener('scroll', surScroll, { passive: true });
+    window.addEventListener('resize', surScroll, { passive: true });
+    rendre();
+  }
+
+  initLivre();
+  document.addEventListener('astro:page-load', initLivre);
+</script>

@@ -1,0 +1,354 @@
+---
+/**
+ * ============================================================
+ *  LA PORTE
+ * ============================================================
+ *
+ *  Premier ecran du site : une arche de pierre fermee par deux
+ *  vantaux. Le scroll ne fait pas defiler la page, il OUVRE la
+ *  porte. Le site n'apparait qu'une fois franchie.
+ *
+ *  Tout est en SVG et en transformations CSS : aucune image,
+ *  aucune bibliotheque d'animation. La progression est pilotee
+ *  par une seule valeur qui passe de 0 a 1.
+ *
+ *  Accessibilite : si l'utilisateur refuse les animations, la
+ *  porte n'existe pas. S'il navigue au clavier, Tab la franchit.
+ *  Rien n'est jamais inaccessible derriere elle.
+ */
+---
+
+<div id="porte" class="fixed inset-0 z-[90]">
+  <div class="absolute inset-0 bg-ink"></div>
+
+  <!-- La lueur qu'on apercoit par l'entrebaillement -->
+  <div class="absolute inset-0 flex items-center justify-center" aria-hidden="true">
+    <div
+      id="porte-lueur"
+      class="h-[70vmin] w-[70vmin] rounded-full opacity-0 blur-[90px]"
+      style="background:radial-gradient(circle,#ffc061 0%,#e9a23b 35%,transparent 70%)"
+    >
+    </div>
+  </div>
+
+  <!-- ===== LES DEUX VANTAUX ===== -->
+  <div id="vantail-g" class="absolute inset-y-0 left-0 w-1/2 will-change-transform">
+    <div class="relative h-full w-full overflow-hidden">
+      <div class="absolute inset-0 bg-gradient-to-r from-[#101014] via-[#17171d] to-[#1e1e26]"></div>
+      <div
+        class="absolute inset-0 opacity-50"
+        style="background-image:repeating-linear-gradient(0deg,transparent 0 78px,rgba(0,0,0,0.55) 78px 80px)"
+      >
+      </div>
+      <div
+        class="absolute inset-0 opacity-35"
+        style="background-image:repeating-linear-gradient(90deg,transparent 0 120px,rgba(0,0,0,0.4) 120px 122px)"
+      >
+      </div>
+      <div class="absolute inset-y-0 right-0 w-px bg-ember/30"></div>
+      <div class="absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-ember/10 to-transparent"></div>
+      <div class="absolute right-6 top-1/2 h-24 w-1.5 -translate-y-1/2 rounded-full bg-[#2c2c36]"></div>
+    </div>
+  </div>
+
+  <div id="vantail-d" class="absolute inset-y-0 right-0 w-1/2 will-change-transform">
+    <div class="relative h-full w-full overflow-hidden">
+      <div class="absolute inset-0 bg-gradient-to-l from-[#101014] via-[#17171d] to-[#1e1e26]"></div>
+      <div
+        class="absolute inset-0 opacity-50"
+        style="background-image:repeating-linear-gradient(0deg,transparent 0 78px,rgba(0,0,0,0.55) 78px 80px)"
+      >
+      </div>
+      <div
+        class="absolute inset-0 opacity-35"
+        style="background-image:repeating-linear-gradient(90deg,transparent 0 120px,rgba(0,0,0,0.4) 120px 122px)"
+      >
+      </div>
+      <div class="absolute inset-y-0 left-0 w-px bg-ember/30"></div>
+      <div class="absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-ember/10 to-transparent"></div>
+      <div class="absolute left-6 top-1/2 h-24 w-1.5 -translate-y-1/2 rounded-full bg-[#2c2c36]"></div>
+    </div>
+  </div>
+
+  <!-- ===== L'ARCHE =====
+       Le cadre de pierre reste fixe, les vantaux glissent derriere.
+       Il avance vers le spectateur a mesure qu'on le franchit. -->
+  <svg
+    id="porte-cadre"
+    class="pointer-events-none absolute inset-0 h-full w-full will-change-transform"
+    viewBox="0 0 1000 700"
+    preserveAspectRatio="xMidYMid slice"
+    aria-hidden="true"
+  >
+    <defs>
+      <linearGradient id="pierre" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#3a3a46"></stop>
+        <stop offset="45%" stop-color="#2a2a34"></stop>
+        <stop offset="100%" stop-color="#191920"></stop>
+      </linearGradient>
+      <linearGradient id="liseret" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#e9a23b" stop-opacity="0"></stop>
+        <stop offset="50%" stop-color="#e9a23b" stop-opacity="0.55"></stop>
+        <stop offset="100%" stop-color="#e9a23b" stop-opacity="0"></stop>
+      </linearGradient>
+      <mask id="ouverture">
+        <rect width="1000" height="700" fill="white"></rect>
+        <path d="M310 700 V310 A190 190 0 0 1 690 310 V700 Z" fill="black"></path>
+        <rect x="0" y="0" width="240" height="700" fill="black"></rect>
+        <rect x="760" y="0" width="240" height="700" fill="black"></rect>
+      </mask>
+    </defs>
+
+    <rect width="1000" height="700" fill="url(#pierre)" mask="url(#ouverture)"></rect>
+
+    <!-- Voussoirs : les joints rayonnent ENTRE l'arc interieur et
+         l'arc exterieur. Sans le second arc, ils ressortaient comme
+         des piques plantees dans le vide. -->
+    <g fill="none">
+      <path d="M268 310 A232 232 0 0 1 732 310" stroke="#0a0a0c" stroke-width="3" opacity="0.9"></path>
+      <path d="M310 310 A190 190 0 0 1 690 310" stroke="#464654" stroke-width="2.5" opacity="0.8"></path>
+      <g stroke="#0a0a0c" stroke-width="2.5" opacity="0.75">
+        <line x1="310" y1="310" x2="268" y2="310"></line>
+        <line x1="335" y1="220" x2="299" y2="200"></line>
+        <line x1="398" y1="153" x2="377" y2="117"></line>
+        <line x1="500" y1="120" x2="500" y2="78"></line>
+        <line x1="602" y1="153" x2="623" y2="117"></line>
+        <line x1="665" y1="220" x2="701" y2="200"></line>
+        <line x1="690" y1="310" x2="732" y2="310"></line>
+      </g>
+      <!-- Piedroits : les montants, jusqu'au sol -->
+      <g stroke="#0a0a0c" stroke-width="2.5" opacity="0.75">
+        <line x1="268" y1="310" x2="268" y2="700"></line>
+        <line x1="732" y1="310" x2="732" y2="700"></line>
+      </g>
+      <!-- Assises horizontales des montants -->
+      <g stroke="#0a0a0c" stroke-width="2" opacity="0.5">
+        <line x1="268" y1="390" x2="310" y2="390"></line>
+        <line x1="268" y1="470" x2="310" y2="470"></line>
+        <line x1="268" y1="550" x2="310" y2="550"></line>
+        <line x1="268" y1="630" x2="310" y2="630"></line>
+        <line x1="690" y1="390" x2="732" y2="390"></line>
+        <line x1="690" y1="470" x2="732" y2="470"></line>
+        <line x1="690" y1="550" x2="732" y2="550"></line>
+        <line x1="690" y1="630" x2="732" y2="630"></line>
+      </g>
+    </g>
+
+    <path
+      d="M310 700 V310 A190 190 0 0 1 690 310 V700"
+      fill="none"
+      stroke="url(#liseret)"
+      stroke-width="2.5"
+    >
+    </path>
+
+    <!-- Clef de voute : le blason -->
+    <g transform="translate(500,150) scale(0.85)" opacity="0.9">
+      <path
+        d="M0-34 -22-27v24c0 11.4 8.8 21.1 22 26 13.2-4.9 22-14.6 22-26v-24L0-34Z"
+        fill="#14141a"
+        stroke="#e9a23b"
+        stroke-width="2"
+        stroke-linejoin="round"></path>
+      <g stroke="#e9a23b" stroke-width="2" stroke-linecap="round" opacity="0.9">
+        <path d="m-7-13 14 16"></path>
+        <path d="M7-13-7 3"></path>
+      </g>
+    </g>
+  </svg>
+
+  <!-- ===== INVITE ===== -->
+  <div
+    id="porte-invite"
+    class="absolute inset-x-0 bottom-0 flex flex-col items-center gap-5 pb-[12vh] text-center"
+  >
+    <p
+      class="font-display text-bone"
+      style="font-variation-settings:'wdth' 120,'wght' 800;font-size:clamp(2.5rem,9vw,5.5rem);line-height:0.9;letter-spacing:0.08em;text-shadow:0 0 60px rgba(233,162,59,0.25)"
+    >
+      ARCH
+    </p>
+    <p class="text-[0.6875rem] font-semibold tracking-[0.4em] text-ember">
+      EXPLORER &middot; SURVIVRE &middot; INNOVER
+    </p>
+
+    <div class="mt-6 flex flex-col items-center gap-3">
+      <p id="porte-consigne" class="text-sm text-bone-dim">
+        Défilez pour ouvrir la porte
+      </p>
+      <div class="h-[3px] w-40 overflow-hidden rounded-full bg-bone/10">
+        <div
+          id="porte-jauge"
+          class="h-full w-0 rounded-full bg-ember transition-[width] duration-100 ease-out"
+        >
+        </div>
+      </div>
+      <button
+        id="porte-passer"
+        type="button"
+        class="mt-1 rounded-full px-4 py-2 text-xs font-medium text-faint underline decoration-transparent underline-offset-4 transition-colors hover:text-bone-dim hover:decoration-bone/30"
+      >
+        Entrer directement
+      </button>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* Une fois franchie, la porte quitte completement la page. */
+  #porte.est-ouverte {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.7s ease-out,
+      visibility 0s linear 0.7s;
+  }
+
+  /* Sans animation, la porte n'existe pas : le visiteur arrive
+     directement sur le site, rien ne lui est cache. */
+  @media (prefers-reduced-motion: reduce) {
+    #porte {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  // ==========================================================
+  //  OUVERTURE DE LA PORTE
+  //
+  //  Le scroll est capte tant que la porte est fermee. Chaque
+  //  cran de molette augmente une progression 0 -> 1 ; vantaux,
+  //  lueur et arche suivent cette seule valeur. A 1, la porte se
+  //  retire et rend le scroll au site.
+  // ==========================================================
+  function initPorte() {
+    const porte = document.getElementById('porte');
+    if (!porte) return;
+
+    const reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const dejaVue = sessionStorage.getItem('arch-porte') === 'ouverte';
+
+    if (reduit || dejaVue) {
+      porte.remove();
+      document.body.classList.remove('porte-fermee');
+      return;
+    }
+
+    const vg = document.getElementById('vantail-g');
+    const vd = document.getElementById('vantail-d');
+    const lueur = document.getElementById('porte-lueur');
+    const cadre = document.getElementById('porte-cadre');
+    const invite = document.getElementById('porte-invite');
+    const jauge = document.getElementById('porte-jauge');
+    const consigne = document.getElementById('porte-consigne');
+    const passer = document.getElementById('porte-passer');
+    if (!vg || !vd || !lueur || !cadre || !invite || !jauge || !consigne || !passer) return;
+
+    document.body.classList.add('porte-fermee');
+
+    let vise = 0;
+    let affiche = 0;
+    let ouverte = false;
+    let raf = 0;
+
+    const CRAN = 0.00085;
+
+    const rendre = () => {
+      affiche += (vise - affiche) * 0.14;
+      if (Math.abs(vise - affiche) < 0.001) affiche = vise;
+
+      // Assouplissement : lent au debut, franc a la fin.
+      const c = affiche * affiche * (3 - 2 * affiche);
+
+      vg.style.transform = 'translate3d(' + (-c * 105).toFixed(2) + '%,0,0)';
+      vd.style.transform = 'translate3d(' + (c * 105).toFixed(2) + '%,0,0)';
+
+      lueur.style.opacity = String(Math.min(1, c * 1.5));
+      lueur.style.transform = 'scale(' + (0.6 + c * 0.9).toFixed(3) + ')';
+
+      cadre.style.transform = 'scale(' + (1 + c * 0.55).toFixed(3) + ')';
+      cadre.style.opacity = String(1 - c * 0.35);
+
+      invite.style.opacity = String(Math.max(0, 1 - c * 2.2));
+      invite.style.transform = 'translate3d(0,' + (c * 40).toFixed(1) + 'px,0)';
+
+      jauge.style.width = Math.min(100, c * 100).toFixed(0) + '%';
+
+      if (c > 0.15 && consigne.textContent !== 'Continuez') {
+        consigne.textContent = 'Continuez';
+      }
+
+      raf = affiche !== vise ? requestAnimationFrame(rendre) : 0;
+    };
+
+    const demander = () => {
+      if (!raf) raf = requestAnimationFrame(rendre);
+    };
+
+    const franchir = () => {
+      if (ouverte) return;
+      ouverte = true;
+      sessionStorage.setItem('arch-porte', 'ouverte');
+      vise = 1;
+      demander();
+      porte.classList.add('est-ouverte');
+      document.body.classList.remove('porte-fermee');
+      setTimeout(() => porte.remove(), 800);
+      window.dispatchEvent(new CustomEvent('arch:porte-ouverte'));
+    };
+
+    const pousser = (delta) => {
+      if (ouverte) return;
+      vise = Math.max(0, Math.min(1, vise + delta));
+      demander();
+      if (vise >= 1) setTimeout(franchir, 260);
+    };
+
+    porte.addEventListener(
+      'wheel',
+      (ev) => {
+        if (ouverte) return;
+        ev.preventDefault();
+        pousser(ev.deltaY * CRAN);
+      },
+      { passive: false }
+    );
+
+    let yDepart = 0;
+    porte.addEventListener(
+      'touchstart',
+      (ev) => {
+        yDepart = ev.touches[0].clientY;
+      },
+      { passive: true }
+    );
+    porte.addEventListener(
+      'touchmove',
+      (ev) => {
+        if (ouverte) return;
+        ev.preventDefault();
+        const y = ev.touches[0].clientY;
+        pousser((yDepart - y) * 0.0045);
+        yDepart = y;
+      },
+      { passive: false }
+    );
+
+    window.addEventListener('keydown', (ev) => {
+      if (ouverte) return;
+      if ([' ', 'ArrowDown', 'PageDown', 'Enter'].includes(ev.key)) {
+        ev.preventDefault();
+        pousser(0.2);
+      }
+      if (ev.key === 'Escape' || ev.key === 'Tab') franchir();
+    });
+
+    passer.addEventListener('click', franchir);
+
+    rendre();
+  }
+
+  initPorte();
+  document.addEventListener('astro:page-load', initPorte);
+</script>

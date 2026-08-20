@@ -1,0 +1,42 @@
+---
+interface Props {
+  eyebrow?: string;
+  title: string;
+  lede?: string;
+  align?: 'gauche' | 'centre';
+  class?: string;
+}
+const { eyebrow, title, lede, align = 'gauche', class: classe = '' } = Astro.props;
+const centre = align === 'centre';
+---
+
+<div
+  class:list={[
+    'flex flex-col gap-4',
+    centre ? 'items-center text-center' : 'items-start',
+    classe,
+  ]}
+>
+  {
+    eyebrow && (
+      <div class="flex items-center gap-3" data-reveal>
+        <span class="h-px w-8 bg-ember/50"></span>
+        <span class="eyebrow">{eyebrow}</span>
+      </div>
+    )
+  }
+  <h2 class="display-lg text-bone" data-reveal style="--reveal-delay:60ms">
+    {title}
+  </h2>
+  {
+    lede && (
+      <p
+        class:list={['lede max-w-2xl', centre && 'mx-auto']}
+        data-reveal
+        style="--reveal-delay:120ms"
+      >
+        {lede}
+      </p>
+    )
+  }
+</div>

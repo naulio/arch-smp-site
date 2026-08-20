@@ -1,0 +1,26 @@
+---
+/**
+ * Enveloppe de section. Gere le rythme vertical et l'ancrage.
+ * Toutes les sections du site passent par ici : l'espacement
+ * reste coherent sans avoir a le repeter partout.
+ */
+interface Props {
+  id?: string;
+  class?: string;
+  /** 'normal' | 'ample' | 'serre' */
+  spacing?: 'normal' | 'ample' | 'serre';
+  full?: boolean;
+}
+
+const { id, class: classe = '', spacing = 'normal', full = false } = Astro.props;
+
+const rythme = {
+  serre: 'py-16 md:py-20',
+  normal: 'py-24 md:py-32',
+  ample: 'py-32 md:py-44',
+};
+---
+
+<section id={id} class:list={['relative', rythme[spacing], classe]}>
+  {full ? <slot /> : <div class="shell"><slot /></div>}
+</section>

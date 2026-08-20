@@ -1,0 +1,237 @@
+---
+import { site, nav, links, downloadUrl } from '../../config/site';
+import Crest from '../ui/Crest.astro';
+import Button from '../ui/Button.astro';
+
+interface Props {
+  solid?: boolean;
+}
+const { solid = false } = Astro.props;
+const ici = Astro.url.pathname;
+const estActif = (href: string) =>
+  href === '/' ? ici === '/' : ici.startsWith(href);
+---
+
+<header
+  id="entete"
+  data-solid={solid ? 'true' : 'false'}
+  class:list={[
+    'fixed inset-x-0 top-0 z-50 transition-all duration-500 ease-out',
+    solid
+      ? 'border-b border-bone/8 bg-ink/85 backdrop-blur-xl'
+      : 'border-b border-transparent',
+  ]}
+>
+  <div class="shell flex h-[68px] items-center justify-between gap-6 md:h-[76px]">
+    <!-- Marque -->
+    <a
+      href="/"
+      class="group flex items-center gap-3 transition-opacity hover:opacity-90"
+      aria-label={`${site.fullName} — accueil`}
+    >
+      <Crest
+        class="h-8 w-auto text-ember transition-transform duration-500 group-hover:scale-105 md:h-9"
+        title={site.fullName}
+      />
+      <span class="flex flex-col leading-none">
+        <span
+          class="font-display text-[1.05rem] tracking-[0.14em] text-bone md:text-[1.15rem]"
+          style="font-variation-settings:'wdth' 118,'wght' 800"
+        >
+          ARCH
+        </span>
+        <span class="mt-1 text-[0.5625rem] font-medium tracking-[0.3em] text-faint">
+          SMP
+        </span>
+      </span>
+    </a>
+
+    <!-- Navigation desktop -->
+    <nav class="hidden items-center gap-1 md:flex" aria-label="Navigation principale">
+      {
+        nav.map((item) => (
+          <a
+            href={item.href}
+            aria-current={estActif(item.href) ? 'page' : undefined}
+            class:list={[
+              'relative rounded-full px-4 py-2 text-sm font-medium transition-colors duration-300',
+              estActif(item.href)
+                ? 'text-bone'
+                : 'text-muted hover:text-bone-dim',
+            ]}
+          >
+            {item.label}
+            {estActif(item.href) && (
+              <span class="absolute inset-x-4 -bottom-px h-px bg-gradient-to-r from-transparent via-ember to-transparent" />
+            )}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <!-- Twitch, discret mais toujours accessible -->
+      <a
+        href={links.twitch}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="hidden h-10 w-10 items-center justify-center rounded-full text-muted transition-colors duration-300 hover:bg-surface-2 hover:text-bone sm:flex"
+        aria-label="Chaîne Twitch (nouvel onglet)"
+      >
+        <svg viewBox="0 0 24 24" class="h-[18px] w-[18px]" fill="currentColor" aria-hidden="true">
+          <path d="M4.3 3 3 6.2v13h4.5V22h2.5l2.5-2.8h3.7L21 14.6V3H4.3Zm14.9 10.8-2.6 2.6h-4l-2.2 2.2v-2.2H7.1V4.6h12.1v9.2Z"/>
+          <path d="M16.6 7.5h1.6v4.6h-1.6zM12.3 7.5h1.6v4.6h-1.6z"/>
+        </svg>
+      </a>
+
+      <Button href="/telecharger" size="md" class="hidden sm:inline-flex">
+        Télécharger
+      </Button>
+
+      <!-- Bascule mobile -->
+      <button
+        id="bascule-menu"
+        type="button"
+        class="relative h-11 w-11 rounded-full text-bone transition-colors hover:bg-surface-2 md:hidden"
+        aria-label="Ouvrir le menu"
+        aria-expanded="false"
+        aria-controls="menu-mobile"
+      >
+        <span class="sr-only">Menu</span>
+        <span
+          class="absolute left-1/2 top-1/2 h-px w-5 -translate-x-1/2 bg-current transition-transform duration-300"
+          style="--y:-4px" data-barre="haut"
+        ></span>
+        <span
+          class="absolute left-1/2 top-1/2 h-px w-5 -translate-x-1/2 bg-current transition-opacity duration-300"
+          data-barre="milieu"
+        ></span>
+        <span
+          class="absolute left-1/2 top-1/2 h-px w-5 -translate-x-1/2 bg-current transition-transform duration-300"
+          style="--y:4px" data-barre="bas"
+        ></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Panneau mobile -->
+  <div
+    id="menu-mobile"
+    class="invisible max-h-0 overflow-hidden border-t border-transparent bg-ink/97 opacity-0 backdrop-blur-xl transition-all duration-400 ease-out md:hidden"
+  >
+    <nav class="shell flex flex-col gap-1 py-5" aria-label="Navigation mobile">
+      {
+        nav.map((item, i) => (
+          <a
+            href={item.href}
+            style={`transition-delay:${i * 45}ms`}
+            class:list={[
+              'rounded-xl px-4 py-3.5 text-lg font-medium transition-colors',
+              estActif(item.href)
+                ? 'bg-surface-2 text-bone'
+                : 'text-bone-dim hover:bg-surface/60 hover:text-bone',
+            ]}
+          >
+            {item.label}
+          </a>
+        ))
+      }
+
+      <div class="rule my-3"></div>
+
+      <a
+        href={links.twitch}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="flex items-center justify-between rounded-xl px-4 py-3.5 text-lg font-medium text-bone-dim transition-colors hover:bg-surface/60 hover:text-bone"
+      >
+        Twitch
+        <svg viewBox="0 0 24 24" class="h-4 w-4 opacity-50" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M7 17 17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+
+      <Button href="/telecharger" size="lg" class="mt-3 w-full">
+        Télécharger le launcher
+      </Button>
+    </nav>
+  </div>
+</header>
+
+<script>
+  // ----------------------------------------------------------
+  //  Le header se densifie apres le premier ecran. Sur les pages
+  //  avec hero il demarre transparent pour laisser voir l'image.
+  // ----------------------------------------------------------
+  function initEntete() {
+    const entete = document.getElementById('entete');
+    if (!entete) return;
+
+    const dejaSolide = entete.dataset.solid === 'true';
+
+    const maj = () => {
+      if (dejaSolide) return;
+      const bas = window.scrollY > 24;
+      entete.classList.toggle('bg-ink/85', bas);
+      entete.classList.toggle('backdrop-blur-xl', bas);
+      entete.classList.toggle('border-bone/8', bas);
+      entete.classList.toggle('border-transparent', !bas);
+    };
+
+    window.addEventListener('scroll', maj, { passive: true });
+    maj();
+
+    // --- menu mobile
+    const bouton = document.getElementById('bascule-menu');
+    const panneau = document.getElementById('menu-mobile');
+    if (!bouton || !panneau) return;
+
+    const haut = bouton.querySelector('[data-barre="haut"]') as HTMLElement;
+    const milieu = bouton.querySelector('[data-barre="milieu"]') as HTMLElement;
+    const bas2 = bouton.querySelector('[data-barre="bas"]') as HTMLElement;
+
+    // Positions au repos : trois traits espaces.
+    const repos = () => {
+      haut.style.transform = 'translate(-50%, -5px)';
+      milieu.style.transform = 'translate(-50%, 0)';
+      milieu.style.opacity = '1';
+      bas2.style.transform = 'translate(-50%, 5px)';
+    };
+    // Ouvert : croix.
+    const croix = () => {
+      haut.style.transform = 'translate(-50%, 0) rotate(45deg)';
+      milieu.style.opacity = '0';
+      bas2.style.transform = 'translate(-50%, 0) rotate(-45deg)';
+    };
+    repos();
+
+    let ouvert = false;
+    const basculer = (force?: boolean) => {
+      ouvert = force ?? !ouvert;
+      bouton.setAttribute('aria-expanded', String(ouvert));
+      bouton.setAttribute('aria-label', ouvert ? 'Fermer le menu' : 'Ouvrir le menu');
+      panneau.classList.toggle('invisible', !ouvert);
+      panneau.classList.toggle('opacity-0', !ouvert);
+      panneau.classList.toggle('max-h-0', !ouvert);
+      panneau.classList.toggle('max-h-[80vh]', ouvert);
+      panneau.classList.toggle('border-bone/8', ouvert);
+      document.body.style.overflow = ouvert ? 'hidden' : '';
+      ouvert ? croix() : repos();
+    };
+
+    bouton.addEventListener('click', () => basculer());
+    panneau.querySelectorAll('a').forEach((a) =>
+      a.addEventListener('click', () => basculer(false))
+    );
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && ouvert) basculer(false);
+    });
+    // Le panneau n'a plus de sens si on repasse en desktop.
+    window.addEventListener('resize', () => {
+      if (window.innerWidth >= 768 && ouvert) basculer(false);
+    });
+  }
+
+  initEntete();
+  document.addEventListener('astro:page-load', initEntete);
+</script>

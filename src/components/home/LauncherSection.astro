@@ -1,0 +1,78 @@
+---
+import Section from '../ui/Section.astro';
+import Button from '../ui/Button.astro';
+import { launcher, links, server } from '../../config/site';
+
+const points = [
+  { titre: 'Un clic, tout est installé', texte: `Minecraft ${server.minecraftVersion}, ${server.loader}, Java et les ${launcher.stats.mods} mods.` },
+  { titre: 'Les mises à jour sont automatiques', texte: "Quand la saison évolue, le launcher ne retélécharge que ce qui a changé." },
+  { titre: 'Connexion Microsoft officielle', texte: "Un code à usage unique sur la page de Microsoft. Ton mot de passe ne passe jamais par nous." },
+  { titre: 'Code ouvert, fichiers vérifiables', texte: "Le projet est public sur GitHub et chaque archive publie son empreinte SHA-256." },
+];
+---
+
+<Section id="launcher" class="relative">
+  <div class="card relative overflow-hidden p-8 md:p-14 lg:p-16">
+    <!-- Trame technique en fond : evoque un plan, pas un parchemin. -->
+    <div
+      class="pointer-events-none absolute inset-0 opacity-[0.5]"
+      aria-hidden="true"
+      style="background-image:linear-gradient(rgba(244,241,234,0.022) 1px,transparent 1px),linear-gradient(90deg,rgba(244,241,234,0.022) 1px,transparent 1px);background-size:56px 56px"
+    ></div>
+    <div
+      class="ember-glow pointer-events-none absolute -left-24 -top-24 h-72 w-72 opacity-40 blur-[80px]"
+      aria-hidden="true"
+    ></div>
+
+    <div class="relative grid gap-12 lg:grid-cols-2 lg:items-center lg:gap-16">
+      <div>
+        <div class="mb-5 flex items-center gap-3" data-reveal>
+          <span class="h-px w-8 bg-ember/50"></span>
+          <span class="eyebrow">Le launcher</span>
+        </div>
+
+        <h2 class="display-lg mb-5 text-bone" data-reveal style="--reveal-delay:60ms">
+          La façon la plus simple<br class="hidden sm:block" /> de nous rejoindre
+        </h2>
+
+        <p class="lede mb-9 max-w-lg" data-reveal style="--reveal-delay:120ms">
+          {launcher.stats.mods} mods installés à la main, c'est une soirée perdue
+          et une version qui ne correspond jamais. Le launcher fait le travail,
+          et il le refait à chaque mise à jour.
+        </p>
+
+        <div class="flex flex-col gap-3 sm:flex-row" data-reveal style="--reveal-delay:180ms">
+          <Button href="/telecharger" size="lg">Télécharger</Button>
+          <Button href="/launcher" variant="secondaire" size="lg">
+            Comment ça marche
+          </Button>
+        </div>
+      </div>
+
+      <ul class="flex flex-col gap-px overflow-hidden rounded-2xl border border-bone/8 bg-bone/8">
+        {
+          points.map((p, i) => (
+            <li
+              class="flex gap-4 bg-ink-2 p-5 md:p-6"
+              data-reveal
+              style={`--reveal-delay:${140 + i * 80}ms`}
+            >
+              <span
+                class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-ember/12 text-ember"
+                aria-hidden="true"
+              >
+                <svg viewBox="0 0 24 24" class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="3.2">
+                  <path d="m5 13 4.5 4.5L19 7" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
+              <div>
+                <p class="mb-1 font-semibold text-bone">{p.titre}</p>
+                <p class="text-sm leading-relaxed text-muted">{p.texte}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</Section>

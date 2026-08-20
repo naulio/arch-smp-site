@@ -1,0 +1,114 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/ui/PageHeader.astro';
+import Section from '../components/ui/Section.astro';
+import SectionTitle from '../components/ui/SectionTitle.astro';
+import TwitchCard from '../components/community/TwitchCard.astro';
+import DiscordButton from '../components/ui/DiscordButton.astro';
+import CtaFinal from '../components/home/CtaFinal.astro';
+import { links, twitch, discordReady, launcher } from '../config/site';
+---
+
+<BaseLayout
+  title="Communauté"
+  description="Twitch, Discord et les gens derrière la SMP A·R·C·H."
+  solidHeader
+>
+  <PageHeader
+    eyebrow="Communauté"
+    title="Les gens derrière le monde"
+    lede="Une SMP, c'est d'abord des personnes qui se connectent le soir. Voilà où on se retrouve."
+  />
+
+  <Section>
+    <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:items-center lg:gap-16">
+      <div>
+        <SectionTitle
+          eyebrow="En direct"
+          title="La saison, en live"
+          lede="Une partie des sessions est streamée. Le chat propose des chantiers, remarque les erreurs et participe aux événements."
+        />
+        <div class="mt-8 flex flex-col gap-3 sm:flex-row" data-reveal style="--reveal-delay:180ms">
+          <a
+            href={links.twitch}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center justify-center gap-2.5 rounded-full bg-[#9146FF] px-8 py-4 font-semibold text-white transition-[transform,background-color,box-shadow] duration-300 hover:-translate-y-0.5 hover:bg-[#a970ff] hover:shadow-[0_10px_40px_-12px_rgba(145,70,255,0.6)]"
+          >
+            <svg viewBox="0 0 24 24" class="h-[18px] w-[18px]" fill="currentColor" aria-hidden="true">
+              <path d="M4.3 3 3 6.2v13h4.5V22h2.5l2.5-2.8h3.7L21 14.6V3H4.3Zm14.9 10.8-2.6 2.6h-4l-2.2 2.2v-2.2H7.1V4.6h12.1v9.2Z" />
+              <path d="M16.6 7.5h1.6v4.6h-1.6zM12.3 7.5h1.6v4.6h-1.6z" />
+            </svg>
+            Suivre {twitch.channel}
+          </a>
+        </div>
+      </div>
+
+      <div data-reveal="scale" style="--reveal-delay:120ms">
+        <TwitchCard />
+      </div>
+    </div>
+  </Section>
+
+  <div class="shell"><div class="rule"></div></div>
+
+  <Section>
+    <div class="card relative overflow-hidden p-8 md:p-12">
+      <div
+        class="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full opacity-[0.12] blur-[90px]"
+        style="background:radial-gradient(circle,#5865F2,transparent 68%)"
+        aria-hidden="true"
+      ></div>
+
+      <div class="relative grid gap-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+        <div>
+          <div class="mb-5 flex items-center gap-3" data-reveal>
+            <span class="h-px w-8 bg-[#5865F2]/60"></span>
+            <span class="eyebrow text-[#8b93f5]">Discord</span>
+          </div>
+          <h2 class="display-lg mb-4 text-bone" data-reveal style="--reveal-delay:60ms">
+            {discordReady ? 'Le quartier général' : 'Bientôt ouvert'}
+          </h2>
+          <p class="lede max-w-lg" data-reveal style="--reveal-delay:120ms">
+            {
+              discordReady
+                ? "C'est là qu'on organise les sessions, qu'on annonce les événements et qu'on répond aux questions d'installation."
+                : "Le serveur Discord n'est pas encore ouvert. Plutôt que de mettre un lien qui ne mène nulle part, on préfère attendre qu'il soit prêt."
+            }
+          </p>
+          <div class="mt-8" data-reveal style="--reveal-delay:180ms">
+            <DiscordButton size="lg" variant={discordReady ? 'primaire' : 'secondaire'} />
+          </div>
+        </div>
+      </div>
+    </div>
+  </Section>
+
+  <Section spacing="serre">
+    <SectionTitle
+      eyebrow="Un souci ?"
+      title="Où demander de l'aide"
+      lede="Si le launcher coince, la fenêtre affiche le détail de l'erreur et un bouton pour le copier."
+    />
+    <div class="mt-12 grid gap-5 md:grid-cols-2">
+      <div class="card p-7" data-reveal>
+        <h3 class="mb-2 font-semibold text-bone md:text-lg">Un problème d'installation</h3>
+        <p class="text-[0.9375rem] leading-relaxed text-muted">
+          Copie les détails depuis la fenêtre du launcher et envoie-les sur le
+          Discord. Le fichier <code class="rounded bg-surface-2 px-1.5 py-0.5 text-[0.8125rem] text-bone-dim">dernier-plantage.txt</code>
+          se trouve à côté du launcher.
+        </p>
+      </div>
+      <div class="card p-7" data-reveal style="--reveal-delay:90ms">
+        <h3 class="mb-2 font-semibold text-bone md:text-lg">Un bug dans le jeu</h3>
+        <p class="text-[0.9375rem] leading-relaxed text-muted">
+          Avec {launcher.stats.mods} mods, ça arrive. Décris ce que tu faisais
+          au moment du crash : c'est souvent suffisant pour identifier le mod
+          en cause.
+        </p>
+      </div>
+    </div>
+  </Section>
+
+  <CtaFinal />
+</BaseLayout>

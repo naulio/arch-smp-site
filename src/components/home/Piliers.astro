@@ -1,0 +1,61 @@
+---
+import { piliers } from '../../data/content';
+import SectionTitle from '../ui/SectionTitle.astro';
+import Section from '../ui/Section.astro';
+---
+
+<Section id="univers" spacing="ample">
+  <SectionTitle
+    eyebrow="L'univers"
+    title="Trois mots sur le blason"
+    lede="Ce ne sont pas des slogans : c'est la manière dont la saison est construite, et ce que vous ferez concrètement en jouant."
+  />
+
+  <!-- Grille asymetrique : le premier bloc est plus haut que les
+       autres, ce qui casse la regularite d'une grille generique. -->
+  <div class="mt-16 grid gap-4 md:mt-20 md:grid-cols-3 md:gap-5">
+    {
+      piliers.map((p, i) => (
+        <article
+          class:list={[
+            'card edge-light group relative overflow-hidden p-7 transition-[transform,border-color] duration-500 hover:-translate-y-1 hover:border-ember/25 md:p-8',
+            i === 0 && 'md:row-span-1',
+          ]}
+          data-reveal
+          style={`--reveal-delay:${i * 110}ms`}
+        >
+          {/* Chiffre en filigrane : donne une hierarchie et une texture
+              sans ajouter d'element decoratif de plus. */}
+          <span
+            class="pointer-events-none absolute -right-3 -top-6 select-none font-display text-[7rem] leading-none text-bone/[0.035] transition-colors duration-500 group-hover:text-ember/[0.07]"
+            aria-hidden="true"
+            style="font-variation-settings:'wdth' 120,'wght' 800"
+          >
+            {String(i + 1).padStart(2, '0')}
+          </span>
+
+          <div class="relative">
+            <h3
+              class="display-md mb-3 text-bone"
+              style="font-variation-settings:'wdth' 110,'wght' 750"
+            >
+              {p.titre}
+            </h3>
+            <p class="mb-6 text-[0.9375rem] leading-relaxed text-bone-dim">
+              {p.texte}
+            </p>
+            <p class="border-t border-bone/8 pt-4 text-xs font-medium tracking-wide text-faint">
+              {p.detail}
+            </p>
+          </div>
+
+          {/* Lueur au survol, depuis le bas */}
+          <div
+            class="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-ember/[0.06] to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+            aria-hidden="true"
+          />
+        </article>
+      ))
+    }
+  </div>
+</Section>

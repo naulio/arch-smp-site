@@ -1,0 +1,49 @@
+---
+import Section from '../ui/Section.astro';
+import SectionTitle from '../ui/SectionTitle.astro';
+import TwitchCard from '../community/TwitchCard.astro';
+import DiscordButton from '../ui/DiscordButton.astro';
+import { discordReady } from '../../config/site';
+---
+
+<Section id="communaute" class="relative overflow-hidden">
+  <!-- Lueur froide : contrepoint au chaud du hero, marque un
+       changement d'ambiance a mi-page. -->
+  <div
+    class="pointer-events-none absolute -right-40 top-1/4 h-[420px] w-[420px] rounded-full opacity-[0.13] blur-[130px]"
+    style="background:radial-gradient(circle,#7fa3c9,transparent 68%)"
+    aria-hidden="true"
+  ></div>
+
+  <div class="grid gap-12 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-center lg:gap-16">
+    <div>
+      <SectionTitle
+        eyebrow="La communauté"
+        title="Un serveur, pas un service"
+        lede="On est un groupe d'amis avant d'être un serveur. Le Discord sert à organiser les sessions, le Twitch à suivre la saison quand on ne peut pas jouer."
+      />
+
+      <div class="mt-9 flex flex-col gap-3 sm:flex-row" data-reveal style="--reveal-delay:180ms">
+        <DiscordButton size="lg" variant="secondaire" />
+      </div>
+
+      {
+        !discordReady && (
+          <p
+            class="mt-6 max-w-md rounded-xl border border-bone/8 bg-surface/50 p-4 text-[0.8125rem] leading-relaxed text-muted"
+            data-reveal
+            style="--reveal-delay:240ms"
+          >
+            On préfère ne pas mettre un lien qui ne marche pas. En attendant
+            l'ouverture, le Twitch est le meilleur endroit pour suivre ce qui
+            se passe sur la saison.
+          </p>
+        )
+      }
+    </div>
+
+    <div data-reveal="scale" style="--reveal-delay:120ms">
+      <TwitchCard />
+    </div>
+  </div>
+</Section>

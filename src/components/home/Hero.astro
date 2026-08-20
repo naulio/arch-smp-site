@@ -1,0 +1,137 @@
+---
+import { Image } from 'astro:assets';
+import keyArt from '../../../public/assets/hero/arch-key-art.png';
+import { site, server, launcher } from '../../config/site';
+import Button from '../ui/Button.astro';
+import DiscordButton from '../ui/DiscordButton.astro';
+---
+
+<section
+  class="relative flex min-h-[100svh] items-center overflow-hidden grain"
+  aria-labelledby="titre-hero"
+>
+  <!-- ===== DECOR =====================================================
+       L'illustration officielle sert de fond, poussee loin derriere :
+       desaturee, assombrie, floutee sur les bords. Elle donne la
+       lumiere et la profondeur sans jamais concurrencer le texte.
+  ================================================================== -->
+  <div class="absolute inset-0 z-0" aria-hidden="true">
+    <div class="absolute inset-0 scale-110" data-parallax="0.08">
+      <Image
+        src={keyArt}
+        alt=""
+        widths={[900, 1400, 1920]}
+        sizes="100vw"
+        loading="eager"
+        fetchpriority="high"
+        format="webp"
+        quality={72}
+        class="h-full w-full object-cover object-center opacity-[0.38] saturate-[0.85]"
+      />
+    </div>
+
+    <!-- Etages d'ombre : le texte doit rester lisible quoi qu'il arrive -->
+    <div class="absolute inset-0 bg-gradient-to-b from-ink/75 via-ink/45 to-ink"></div>
+    <div class="absolute inset-0 bg-gradient-to-r from-ink via-ink/55 to-ink/15 md:to-transparent"></div>
+    <div
+      class="pointer-events-none absolute inset-0"
+      style="background:radial-gradient(120% 90% at 50% 8%, transparent 30%, #08080a 92%)"
+    ></div>
+
+    <!-- Halo de torche, cale sur le soleil de l'illustration -->
+    <div
+      class="ember-glow absolute left-1/2 top-[38%] h-[46vh] w-[70vw] -translate-x-1/2 opacity-45 blur-[70px]"
+    ></div>
+  </div>
+
+  <!-- ===== CONTENU ==================================================== -->
+  <div class="shell relative z-10 w-full pb-24 pt-32 md:pb-28 md:pt-36">
+    <div class="max-w-3xl">
+      <!-- Bandeau de statut : la saison, la version. Une info utile
+           des la premiere seconde, pas un slogan. -->
+      <div
+        class="mb-8 inline-flex flex-wrap items-center gap-x-3 gap-y-2 rounded-full border border-bone/10 bg-ink/50 px-4 py-2 backdrop-blur-md"
+        data-reveal
+      >
+        <span class="relative flex h-2 w-2" aria-hidden="true">
+          <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-moss opacity-70"></span>
+          <span class="relative inline-flex h-2 w-2 rounded-full bg-moss"></span>
+        </span>
+        <span class="text-[0.8125rem] font-medium text-bone-dim">
+          {server.season} en cours
+        </span>
+        <span class="h-3 w-px bg-bone/15"></span>
+        <span class="text-[0.8125rem] text-muted">
+          Minecraft {server.minecraftVersion}
+        </span>
+      </div>
+
+      <!-- Le nom. Espace comme sur le blason : A · R · C · H -->
+      <h1 id="titre-hero" class="mb-6" data-reveal style="--reveal-delay:80ms">
+        <span class="sr-only">{site.fullName}</span>
+        <span
+          aria-hidden="true"
+          class="block font-display text-bone"
+          style="
+            font-variation-settings:'wdth' 120,'wght' 800;
+            font-size:clamp(3.25rem,13vw,9rem);
+            line-height:0.86;
+            letter-spacing:0.06em;
+            text-shadow:0 2px 60px rgba(233,162,59,0.18);
+          "
+        >
+          ARCH
+        </span>
+        <span
+          aria-hidden="true"
+          class="mt-4 block text-[0.6875rem] font-semibold tracking-[0.42em] text-ember md:text-xs"
+        >
+          EXPLORER · SURVIVRE · INNOVER
+        </span>
+      </h1>
+
+      <p
+        class="mb-10 max-w-xl text-[1.0625rem] leading-relaxed text-bone-dim md:text-lg"
+        data-reveal
+        style="--reveal-delay:160ms"
+      >
+        {site.pitch}
+      </p>
+
+      <!-- Actions -->
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center" data-reveal style="--reveal-delay:240ms">
+        <Button href="/telecharger" size="lg" class="w-full sm:w-auto">
+          <svg viewBox="0 0 24 24" class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 17.5V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Télécharger le launcher
+        </Button>
+        <DiscordButton size="lg" class="w-full sm:w-auto" />
+      </div>
+
+      <!-- Micro-info sous les boutons : repond a "ca pese combien ?"
+           avant meme qu'on ait a cliquer. -->
+      <p class="mt-5 text-[0.8125rem] text-faint" data-reveal style="--reveal-delay:300ms">
+        Windows · {launcher.stats.mods} mods installés automatiquement · ~{launcher.stats.diskSpaceGb} Go d'espace
+      </p>
+    </div>
+  </div>
+
+  <!-- Indice de defilement -->
+  <div
+    class="pointer-events-none absolute bottom-7 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2.5 md:flex"
+    aria-hidden="true"
+  >
+    <span class="text-[0.625rem] font-medium tracking-[0.25em] text-faint">DÉCOUVRIR</span>
+    <span class="relative h-10 w-px overflow-hidden bg-bone/12">
+      <span class="absolute inset-x-0 top-0 h-1/2 animate-[glisse_2.4s_ease-in-out_infinite] bg-gradient-to-b from-transparent to-ember"></span>
+    </span>
+  </div>
+</section>
+
+<style>
+  @keyframes glisse {
+    0% { transform: translateY(-100%); }
+    60%, 100% { transform: translateY(200%); }
+  }
+</style>

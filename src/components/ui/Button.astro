@@ -1,0 +1,72 @@
+---
+/**
+ * Bouton unique du site, decline en trois intentions.
+ * Rend un <a> ou un <button> selon qu'un href est fourni.
+ */
+interface Props {
+  href?: string;
+  variant?: 'primaire' | 'secondaire' | 'discret';
+  size?: 'md' | 'lg';
+  external?: boolean;
+  class?: string;
+  disabled?: boolean;
+  [key: string]: any;
+}
+
+const {
+  href,
+  variant = 'primaire',
+  size = 'md',
+  external = false,
+  class: classe = '',
+  disabled = false,
+  ...reste
+} = Astro.props;
+
+const base =
+  'group relative inline-flex items-center justify-center gap-2.5 rounded-full font-semibold ' +
+  'transition-[transform,background-color,border-color,box-shadow,color] duration-300 ease-out ' +
+  'focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ember ' +
+  'active:translate-y-px select-none';
+
+const tailles = {
+  md: 'px-6 py-3 text-[0.9375rem]',
+  lg: 'px-8 py-4 text-base',
+};
+
+const variantes = {
+  // Lumiere de torche : le seul element vraiment lumineux d'une page.
+  primaire:
+    'bg-ember text-ink hover:bg-ember-hot hover:-translate-y-0.5 ' +
+    'shadow-[0_0_0_0_rgba(233,162,59,0)] hover:shadow-[0_10px_40px_-12px_rgba(233,162,59,0.55)]',
+  secondaire:
+    'bg-surface-2/70 text-bone backdrop-blur-sm ' +
+    'border border-bone/12 hover:border-bone/25 hover:bg-surface-3/70 hover:-translate-y-0.5',
+  discret:
+    'text-bone-dim hover:text-bone border border-transparent hover:border-bone/12',
+};
+
+const etatInactif = disabled
+  ? 'pointer-events-none opacity-45 saturate-50'
+  : '';
+
+const classes = [base, tailles[size], variantes[variant], etatInactif, classe]
+  .filter(Boolean)
+  .join(' ');
+
+const attrsExternes = external
+  ? { target: '_blank', rel: 'noopener noreferrer' }
+  : {};
+---
+
+{
+  href && !disabled ? (
+    <a href={href} class={classes} {...attrsExternes} {...reste}>
+      <slot />
+    </a>
+  ) : (
+    <button class={classes} disabled={disabled} {...reste}>
+      <slot />
+    </button>
+  )
+}
